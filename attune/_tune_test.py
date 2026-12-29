@@ -8,7 +8,7 @@ from ._discrete_tune import DiscreteTune
 from ._instrument import Instrument
 from ._transition import Transition
 from ._plot import plot_tune_test
-from ._common import save
+from ._common import save, validate_channel
 from ._map import map_ind_points
 
 __all__ = ["tune_test"]
@@ -92,6 +92,7 @@ def tune_test(
     ```
 
     """
+    validate_channel(data, channel)
     metadata = {
         "channel": channel,
         "arrangement": arrangement,

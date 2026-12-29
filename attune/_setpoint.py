@@ -9,7 +9,7 @@ from ._setable import Setable
 from ._tune import Tune
 from ._transition import Transition
 from ._plot import plot_setpoint
-from ._common import save
+from ._common import save, validate_channel
 
 
 # --- processing methods --------------------------------------------------------------------------
@@ -81,6 +81,7 @@ def setpoint(
     attune.Curve
         New instrument object.
     """
+    validate_channel(data, channel)
     metadata = {
         "channel": channel,
         "arrangement": arrangement,
