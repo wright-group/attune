@@ -9,7 +9,7 @@ import WrightTools as wt
 from ._instrument import Instrument
 from ._transition import Transition
 from ._plot import plot_holistic
-from ._common import save
+from ._common import save, validate_channel
 
 
 __all__ = ["holistic"]
@@ -93,6 +93,14 @@ def holistic(
     **spline_kwargs:
         Extra arguments to pass to spline creation (e.g. s=0, k=1 for linear interpolation)
     """
+    if isinstance(channels, wt.data.Channel):
+        channels = channels.natural_name
+    if isinstance(channels, (int, str)):
+        validate_channel(data, channels)
+    else:
+        for channel in channels:
+            validate_channel(data, channel)
+
     metadata = {
         "channels": channels,
         "arrangement": arrangement,
@@ -104,20 +112,15 @@ def holistic(
     }
 
     if not isinstance(channels, (int, str)):
-        try:
-            metadata["channels"] = list(channels)
-            if not isinstance(channels[0], (int, str)):
-                metadata["channels"][0] = channels[0].natural_name
-            if not isinstance(channels[1], (int, str)):
-                metadata["channels"][1] = channels[1].natural_name
-        except TypeError:
-            metadata["channels"] = channel.natural_name
+        metadata["channels"] = [
+            c if isinstance(c, (int, str)) else c.natural_name for c in channels
+        ]
     transition = Transition("holistic", instrument, metadata=metadata, data=data)
 
     # collect
     data = data.copy()
 
-    if isinstance(channels, (str, wt.data.Channel)):
+    if isinstance(channels, (int, str)):
         if level:
             data.level(channels, 0, -3)
         if isinstance(spectral_axis, int):
